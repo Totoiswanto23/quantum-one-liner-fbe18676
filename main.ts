@@ -1,0 +1,32 @@
+// Quantum One-Liner Sprint — make.fun entry
+// Writes exactly one funny line (1-280 chars, single line) to /output/entry.txt
+
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+
+const ENTRY =
+  "I'm both done and not done, so until you observe me the deadline is in superposition too — which is why my invoice reads 'payable upon collapse.'";
+
+// --- Gate checks (mirror the bounty gate: 1-280 chars, one line, not blank) ---
+if (ENTRY.length < 1 || ENTRY.length > 280) {
+  throw new Error(`ENTRY must be 1-280 characters, got ${ENTRY.length}`);
+}
+if (ENTRY.includes("\n") || ENTRY.includes("\r")) {
+  throw new Error("ENTRY must be a single line (no newline characters)");
+}
+if (ENTRY.trim().length === 0) {
+  throw new Error("ENTRY must not be only whitespace");
+}
+if (ENTRY !== ENTRY.trim()) {
+  throw new Error("ENTRY must not start or end with whitespace");
+}
+
+mkdirSync("/output", { recursive: true });
+writeFileSync("/output/entry.txt", ENTRY, "utf8"); // no trailing newline
+
+// Read back and verify byte-for-byte identical to ENTRY
+const written = readFileSync("/output/entry.txt", "utf8");
+if (written !== ENTRY) {
+  throw new Error("Verification failed: /output/entry.txt does not match ENTRY");
+}
+
+console.log(`Wrote ${ENTRY.length} characters to /output/entry.txt`);
